@@ -5,6 +5,8 @@ All notable changes to marktplaats-mcp. The format follows [Keep a Changelog](ht
 ## [Unreleased]
 
 ### Fixed
+- Searches skipped results between pages. The API never returns more than 30 rows for a date sort (55 to 80 by relevance or price) whatever `limit` asks for, but pages were stepped by 100, so rows 30 to 99 of every page were never seen; `check_new_listings` could miss new ads on busy searches. Pages are now 30 rows, up to 8 per call.
+- "Vandaag" and "Gisteren" were dated in UTC, so between midnight and 01:00 or 02:00 Dutch time a listing from today got yesterday's date. Dates now follow Amsterdam time (adds `tzdata` for Windows).
 - Hosted endpoint: the HTTP transport now runs stateless. Clients that never closed their session left it in memory, so the public server grew to about 770 MB and, once 10,000 sessions were open, refused new clients with 503. Memory now stays flat at about 85 MB regardless of traffic.
 - Ads in the buyer's own town (distance 0) reported no `distance_km` when searching with a postcode.
 

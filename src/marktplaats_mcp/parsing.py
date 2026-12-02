@@ -4,8 +4,9 @@ promotion filtering."""
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from .models import Listing, Seller
 from .sites import Site
@@ -45,6 +46,9 @@ DUTCH_MONTHS = {
     "nov": 11,
     "dec": 12,
 }
+# Marktplaats, 2dehands and 2ememain all write dates on Central European time.
+MARKET_TZ = ZoneInfo("Europe/Amsterdam")
+
 _DUTCH_DATE_RE = re.compile(r"^(\d{1,2})\s+([a-z]{3})\.?\s+'?(\d{2}|\d{4})$")
 _RELATIVE_DAYS = {"vandaag": 0, "gisteren": 1, "eergisteren": 2}
 
@@ -128,7 +132,9 @@ def parse_listing_date(value: Any, today: date | None = None) -> str | None:
     if not isinstance(value, str) or not value.strip():
         return None
     text = value.strip().lower()
-    today = today or datetime.now(timezone.utc).date()
+    # "Vandaag" means today on the site's clock, not in UTC: between midnight and 01:00
+    # or 02:00 Dutch time the UTC date is still yesterday.
+    today = today or datetime.now(MARKET_TZ).date()
     if text in _RELATIVE_DAYS:
         return (today - timedelta(days=_RELATIVE_DAYS[text])).isoformat()
     match = _DUTCH_DATE_RE.match(text)

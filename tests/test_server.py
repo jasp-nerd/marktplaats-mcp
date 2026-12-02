@@ -248,9 +248,10 @@ def fake_search_api(total: int, organic_from: int) -> Callable[[httpx.Request], 
         params = request.url.params
         size = int(params["limit"])
         start = (int(params["offset"]) // size) * size
+        # Like the real API, a page never holds more than 30 rows whatever the limit.
         rows = [
             _fake_listing(f"m{i}", promoted=i < organic_from)
-            for i in range(start, min(start + size, total))
+            for i in range(start, min(start + min(size, 30), total))
         ]
         return httpx.Response(200, json={"totalResultCount": total, "listings": rows})
 
@@ -266,14 +267,14 @@ async def test_small_limit_survives_promo_padded_pages():
     data = await call("check_new_listings", {"query": "racefiets", "limit": 3})
     assert data["new_count"] == 3
     assert [listing["id"] for listing in data["listings"]] == ["m39", "m40", "m41"]
-    assert route.call_count == 1
+    assert route.call_count == 2  # pages of 30: rows 0-29 are all promos
 
 
 @respx.mock
 async def test_search_fills_up_from_next_pages_when_page_one_is_all_promos():
     route = respx.get(SEARCH_URL_NL).mock(side_effect=fake_search_api(250, organic_from=120))
     data = await call("search_listings", {"query": "fiets", "limit": 3})
-    assert route.call_count == 2
+    assert route.call_count == 5  # four promo-only pages of 30, then the page at 120
     assert [listing["id"] for listing in data["listings"]] == ["m120", "m121", "m122"]
 
 
@@ -291,8 +292,8 @@ async def test_pagination_with_next_offset_yields_no_duplicates():
         assert data["next_offset"] > offset
         offset = data["next_offset"]
     assert seen == [f"m{i}" for i in range(110, 160)]
-    # pages are cached between calls, so walking 50 listings hits the API twice
-    assert route.call_count == 2
+    # pages are cached between calls: every page of 30 up to 160 is fetched exactly once
+    assert route.call_count == 6
 
 
 @respx.mock
@@ -314,11 +315,11 @@ async def test_deep_offsets_fetch_one_page_and_never_loop():
 async def test_offset_walk_terminates_when_everything_left_is_promoted():
     route = respx.get(SEARCH_URL_NL).mock(side_effect=fake_search_api(1000, organic_from=900))
     data = await call("search_listings", {"query": "fiets", "limit": 5, "offset": 0})
-    # five promo-only pages: nothing to return yet, but the cursor moved past them
+    # eight promo-only pages: nothing to return yet, but the cursor moved past them
     assert data["returned"] == 0
-    assert data["next_offset"] == 500
-    assert route.call_count == 5
-    data = await call("search_listings", {"query": "fiets", "limit": 5, "offset": 500})
+    assert data["next_offset"] == 240
+    assert route.call_count == 8
+    data = await call("search_listings", {"query": "fiets", "limit": 5, "offset": 870})
     assert [listing["id"] for listing in data["listings"]] == [f"m{i}" for i in range(900, 905)]
 
 

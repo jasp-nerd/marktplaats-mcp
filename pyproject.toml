@@ -43,6 +43,8 @@ dependencies = [
     "fastmcp>=4.0.5,<5",
     "httpx>=0.28,<1",
     "pydantic>=2.12,<3",
+    # zoneinfo needs a time zone database; Windows and slim containers have none.
+    "tzdata>=2025.2",
 ]
 
 [project.optional-dependencies]
