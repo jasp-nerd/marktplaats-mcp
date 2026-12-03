@@ -1,6 +1,6 @@
 """Async HTTP client for the undocumented Marktplaats/2dehands JSON API.
 
-Resilience model (proven in jasp-nerd/marktplaats-monitor): retry transient
+Resilience model (proven in jasp-nerd/marktplaats-bot): retry transient
 statuses with bounded exponential backoff plus jitter, and honor Retry-After.
 Outbound requests are additionally spaced by a minimum interval so an agent
 firing many tool calls at once never bursts at the upstream WAF.
