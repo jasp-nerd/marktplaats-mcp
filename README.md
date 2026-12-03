@@ -283,7 +283,7 @@ Paid promotions (Dagtopper, Topadvertentie) are filtered out by default; pass `i
 
 PRs are welcome: see [CONTRIBUTING.md](https://github.com/jasp-nerd/marktplaats-mcp/blob/main/.github/CONTRIBUTING.md). In short: `uv sync --all-groups`, then `uv run pytest`. Planned next: searching Marktplaats and 2dehands in one call, creating saved searches, and a Claude Desktop extension (MCPB).
 
-Built on ideas from [marktplaats-py](https://github.com/jensjeflensje/marktplaats-py), [marktplaats-monitor](https://github.com/jasp-nerd/marktplaats-monitor), [marktplaats-2dehands-mcp](https://github.com/gjoris/marktplaats-2dehands-mcp) and [PonClick/marktplaats-mcp](https://github.com/PonClick/marktplaats-mcp) ([notices](https://github.com/jasp-nerd/marktplaats-mcp/blob/main/THIRD_PARTY_NOTICES.md)). If it saved you a trip to Marktplaats, a star helps others find it.
+Built on ideas from [marktplaats-py](https://github.com/jensjeflensje/marktplaats-py), [marktplaats-bot](https://github.com/jasp-nerd/marktplaats-bot), [marktplaats-2dehands-mcp](https://github.com/gjoris/marktplaats-2dehands-mcp) and [PonClick/marktplaats-mcp](https://github.com/PonClick/marktplaats-mcp) ([notices](https://github.com/jasp-nerd/marktplaats-mcp/blob/main/THIRD_PARTY_NOTICES.md)). If it saved you a trip to Marktplaats, a star helps others find it.
 
 ---
 

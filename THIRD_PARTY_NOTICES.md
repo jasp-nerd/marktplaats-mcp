@@ -11,9 +11,9 @@ Thank you to their authors!
   `update-categories` workflow using the same scraping approach).
 - The condition codes, sort enums and price-type mapping follow its research.
 
-## marktplaats-monitor (jasp-nerd)
+## marktplaats-bot (jasp-nerd), formerly marktplaats-monitor
 
-- https://github.com/jasp-nerd/marktplaats-monitor — MIT License
+- https://github.com/jasp-nerd/marktplaats-bot — MIT License
 - The retry/backoff/jitter + Retry-After resilience model, the paid-promotion
   filter (`priorityProduct` in DAGTOPPER/TOPADVERTENTIE) and its
   `docs/marktplaats-api.md` API reference informed `client.py` and `parsing.py`.
