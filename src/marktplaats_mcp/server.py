@@ -24,7 +24,6 @@ from .account import AccountClient, AccountCredentials, account_instructions, re
 from .categories import category_names, l1_categories, l2_categories, resolve_category_ids
 from .client import (
     CONDITION_IDS,
-    MAX_LIMIT,
     ApiError,
     MarktplaatsClient,
     NotFoundError,
@@ -919,13 +918,16 @@ async def _search_result(
 # The search API pads date-sorted pages with paid promotions (57 of the first
 # 100 "racefiets" results were DAGTOPPERs when measured; the first organic ad
 # sat at raw position 39) and it aligns any offset down to a multiple of the
-# requested limit, so offsets are only meaningful on page boundaries. We
-# therefore walk fixed, aligned pages of the API maximum and skip promotions
-# and excluded terms. The caller's ``offset`` is a position in the API's own
-# result list, so any page can be fetched directly and ``next_offset`` never
-# points at a row that was already returned.
-PAGE_SIZE = MAX_LIMIT
-MAX_PAGES_PER_CALL = 5
+# requested limit, so offsets are only meaningful on page boundaries. It also
+# returns fewer rows than a large limit asks for: 30 with a date sort, 55 to 80
+# by relevance or price (measured 2026-12-03), so stepping the offset by 100
+# skipped most of every page. Pages of 30 are always returned in full. We
+# therefore walk fixed, aligned pages of 30 and skip promotions and excluded
+# terms. The caller's ``offset`` is a position in the API's own result list, so
+# any page can be fetched directly and ``next_offset`` never points at a row
+# that was already returned.
+PAGE_SIZE = 30
+MAX_PAGES_PER_CALL = 8
 
 
 async def _collect_listings(

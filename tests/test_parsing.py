@@ -1,9 +1,10 @@
 """Parsing tests against recorded real API payloads: if Marktplaats changes its
 response shape, these are the tests that catch it."""
 
-from datetime import date
+from datetime import date, datetime
 
 from marktplaats_mcp.parsing import (
+    MARKET_TZ,
     format_cents,
     format_price,
     is_promoted,
@@ -181,7 +182,8 @@ class TestParseListing:
 
     def test_listed_is_normalised_to_iso_date(self, search_response):
         listing = parse_listing(search_response["listings"][0], NL)
-        assert listing.listed == date.today().isoformat()  # fixture says "Vandaag"
+        # The fixture says "Vandaag", which is today in Amsterdam even when UTC is a day behind.
+        assert listing.listed == datetime.now(MARKET_TZ).date().isoformat()
 
     def test_price_euros_and_flags(self):
         raw = {
